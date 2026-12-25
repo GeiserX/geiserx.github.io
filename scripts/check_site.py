@@ -283,14 +283,19 @@ def check_live(root: Path, sitemaps: list[str]) -> list[str]:
 
     def fetch_status(url: str, method: str = "HEAD") -> tuple[str, int | str, str]:
         req = urllib.request.Request(url, method=method, headers={"User-Agent": "geiserx-site-check/1.0"})
-        try:
-            with opener.open(req, timeout=20) as resp:
-                body = resp.read().decode("utf-8", "replace") if method == "GET" else ""
-                return url, resp.status, body
-        except urllib.error.HTTPError as exc:
-            return url, exc.code, ""
-        except Exception as exc:
-            return url, str(exc), ""
+        status: int | str = ""
+        for _attempt in range(3):  # one dropped connection must not fail the weekly run
+            try:
+                with opener.open(req, timeout=20) as resp:
+                    body = resp.read().decode("utf-8", "replace") if method == "GET" else ""
+                    return url, resp.status, body
+            except urllib.error.HTTPError as exc:
+                status = exc.code
+                if exc.code < 500:
+                    break
+            except Exception as exc:
+                status = f"no answer ({exc})"
+        return url, status, ""
 
     target_urls = sorted({target for _, target in stubs.values()})
     with ThreadPoolExecutor(max_workers=12) as pool:
