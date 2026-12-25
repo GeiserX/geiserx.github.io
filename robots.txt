@@ -9,6 +9,7 @@ User-agent: Qwantbot
 User-agent: SeznamBot
 Allow: /
 Disallow: /*/index.md$
+Disallow: /*/index.md?
 
 User-agent: *
 Allow: /

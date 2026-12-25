@@ -38,23 +38,8 @@ OPEN_BOTS = [
     "*",
 ]
 
-NORMAL_DOCS_PATHS = [
-    "/",
-    "/OwnGenome/",
-    "/OwnGenome/getting-started/",
-    "/Archive-TG/reference/cli/",
-    "/archive-tg-mcp/usage/",
-    "/Personal-Genome-Pipeline/getting-started/",
-]
-
-INDEX_MD_PATHS = [
-    "/OwnGenome/index.md",
-    "/OwnGenome/getting-started/index.md",
-    "/Archive-TG/index.md",
-    "/Archive-TG/reference/cli/index.md",
-    "/archive-tg-mcp/index.md",
-    "/archive-tg-mcp/usage/index.md",
-]
+# Beside every redirect target
+NORMAL_DOCS_PATHS = ["/", "/Personal-Genome-Pipeline/getting-started/"]
 
 
 class StubParser(HTMLParser):
@@ -118,6 +103,11 @@ def check_stubs(root: Path) -> list[str]:
         for path in sorted(managed_dir.rglob("*")):
             if path.is_file() and path not in expected_set:
                 errors.append(f"Leftover file not in manifest: {path.relative_to(root)}")
+
+    # A rename removed from the manifest leaves its whole directory behind
+    for index in sorted(root.glob("*/index.html")):
+        if index.parent not in managed_dirs:
+            errors.append(f"Leftover directory not in manifest: {index.parent.relative_to(root)}/ (delete it)")
 
     # Check contents of each existing stub
     for stub_path, (new_repo, expected_url) in sorted(stubs.items()):
@@ -249,16 +239,21 @@ def check_robots(root: Path) -> tuple[list[str], list[str]]:
 
     groups, sitemaps = parse_robots_txt(robots_path.read_text(encoding="utf-8"))
 
+    stubs, _ = expected_stubs(root)
+    targets = {re.sub(r"^https://[^/]+", "", target) for _, target in stubs.values()}
+    docs_paths = sorted(targets.union(NORMAL_DOCS_PATHS))
+    index_md_paths = [f"{path}index.md{query}" for path in sorted(targets) for query in ("", "?a=1")]
+
     for bot in SEARCH_ENGINE_BOTS:
-        for path in NORMAL_DOCS_PATHS:
+        for path in docs_paths:
             if not is_allowed(groups, bot, path):
                 errors.append(f"robots.txt blocks normal docs page {path} for {bot}")
-        for path in INDEX_MD_PATHS:
+        for path in index_md_paths:
             if is_allowed(groups, bot, path):
                 errors.append(f"robots.txt fails to block {path} for {bot}")
 
     for bot in OPEN_BOTS:
-        for path in NORMAL_DOCS_PATHS + INDEX_MD_PATHS:
+        for path in docs_paths + index_md_paths:
             if not is_allowed(groups, bot, path):
                 errors.append(f"robots.txt blocks {path} for open/AI crawler {bot}")
 

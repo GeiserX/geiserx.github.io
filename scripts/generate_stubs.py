@@ -6,7 +6,11 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import re
 from pathlib import Path
+
+# Directories of this repository that are not redirects.
+PROTECTED = {"docs", "scripts"}
 
 
 def render_stub(new_repo: str, target_url: str) -> str:
@@ -20,8 +24,9 @@ def render_stub(new_repo: str, target_url: str) -> str:
         f"<title>Moved to {escaped_repo}</title>\n"
         f'<link rel="canonical" href="{escaped_url}">\n'
         # A meta refresh drops the #section and ?query of an old link; the script keeps them.
+        # The refresh is for browsers without scripts: beside the script it could win the race.
         f"<script>location.replace({json.dumps(target_url)} + location.search + location.hash)</script>\n"
-        f'<meta http-equiv="refresh" content="0; url={escaped_url}">\n'
+        f'<noscript><meta http-equiv="refresh" content="0; url={escaped_url}"></noscript>\n'
         "</head>\n"
         "<body>\n"
         f'<p>This page moved to <a href="{escaped_url}">{escaped_url}</a>.</p>\n'
@@ -40,6 +45,12 @@ def expected_stubs(root: Path) -> tuple[dict[Path, tuple[str, str]], list[Path]]
     for entry in data["renames"]:
         old_repo = entry["from"]
         new_repo = entry["to"]
+        # generate() deletes unlisted files under these directories, so a bad name must stop here.
+        for name in (old_repo, new_repo):
+            if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._-]*", name):
+                raise ValueError(f"Invalid repository name {name!r}")
+        if old_repo in PROTECTED or (root / old_repo).is_symlink():
+            raise ValueError(f"{old_repo!r} is not a redirect directory")
         managed_dirs.append(root / old_repo)
         for rel in entry["paths"]:
             if rel and (rel.startswith("/") or not rel.endswith("/") or ".." in rel.split("/")):

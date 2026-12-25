@@ -10,7 +10,7 @@ It exists so that old links to geiserx.github.io keep working, and so that no cu
 
 It also holds two things for the project sites:
 
-- One small redirect page for each old docs address of a renamed repository. The list is `scripts/redirects.json`; after a change, run `python3 scripts/generate_stubs.py`. Other old addresses go through `404.html`.
+- One small redirect page for each old docs address of a renamed repository. The list is `scripts/redirects.json`; after a change, run `python3 scripts/generate_stubs.py`. To drop a whole rename, delete its folder too. Other old addresses go through `404.html`.
 - `robots.txt`, which keeps search engines away from the raw `index.md` copy of each docs page and lists every docs sitemap. Add a line when a new docs site goes live.
 
 `python3 scripts/check_site.py` checks both; `--live` also asks the real addresses.
