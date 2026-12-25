@@ -1,2 +1,6 @@
 # Beads: bead text lives in the Dolt tracker only, never in git
 .beads/*.jsonl
+
+# Python bytecode from helper scripts
+__pycache__/
+
