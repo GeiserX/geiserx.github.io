@@ -10,6 +10,13 @@
   if (p.indexOf("/Personal-Genome-Pipeline/") === 0 || p === "/Personal-Genome-Pipeline") {
     location.replace("https://geiserx.github.io/OwnGenome/" + p.replace(/^\/Personal-Genome-Pipeline\/?/, "") + location.search + location.hash);
   }
+  // Telegram-Archive was renamed Archive-TG, and telegram-archive-mcp was renamed archive-tg-mcp: same here.
+  [["Telegram-Archive", "Archive-TG"], ["telegram-archive-mcp", "archive-tg-mcp"]].forEach(function (names) {
+    var from = "/" + names[0];
+    if (p.indexOf(from + "/") === 0 || p === from) {
+      location.replace("https://geiserx.github.io/" + names[1] + "/" + p.slice(from.length + 1) + location.search + location.hash);
+    }
+  });
 </script>
 </head>
 <body>
