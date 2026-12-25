@@ -15,7 +15,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
-from generate_stubs import expected_stubs
+from generate_stubs import expected_stubs, render_stub
 
 SEARCH_ENGINE_BOTS = [
     "Googlebot",
@@ -120,7 +120,7 @@ def check_stubs(root: Path) -> list[str]:
                 errors.append(f"Leftover file not in manifest: {path.relative_to(root)}")
 
     # Check contents of each existing stub
-    for stub_path, (_new_repo, expected_url) in sorted(stubs.items()):
+    for stub_path, (new_repo, expected_url) in sorted(stubs.items()):
         if not stub_path.is_file():
             continue
         rel = stub_path.relative_to(root)
@@ -128,8 +128,8 @@ def check_stubs(root: Path) -> list[str]:
         parser = StubParser()
         parser.feed(text)
 
-        if f"location.replace({json.dumps(expected_url)} + location.search + location.hash)" not in text:
-            errors.append(f"{rel}: no script that keeps the #section and ?query of an old link")
+        if text != render_stub(new_repo, expected_url):
+            errors.append(f"{rel}: differs from the generated page (run scripts/generate_stubs.py)")
 
         if not expected_url.endswith("/"):
             errors.append(f"{rel}: expected target does not end with '/': {expected_url}")
