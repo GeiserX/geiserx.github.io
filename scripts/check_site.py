@@ -124,8 +124,12 @@ def check_stubs(root: Path) -> list[str]:
         if not stub_path.is_file():
             continue
         rel = stub_path.relative_to(root)
+        text = stub_path.read_text(encoding="utf-8")
         parser = StubParser()
-        parser.feed(stub_path.read_text(encoding="utf-8"))
+        parser.feed(text)
+
+        if f"location.replace({json.dumps(expected_url)} + location.search + location.hash)" not in text:
+            errors.append(f"{rel}: no script that keeps the #section and ?query of an old link")
 
         if not expected_url.endswith("/"):
             errors.append(f"{rel}: expected target does not end with '/': {expected_url}")

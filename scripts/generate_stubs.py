@@ -19,6 +19,8 @@ def render_stub(new_repo: str, target_url: str) -> str:
         '<meta charset="utf-8">\n'
         f"<title>Moved to {escaped_repo}</title>\n"
         f'<link rel="canonical" href="{escaped_url}">\n'
+        # A meta refresh drops the #section and ?query of an old link; the script keeps them.
+        f"<script>location.replace({json.dumps(target_url)} + location.search + location.hash)</script>\n"
         f'<meta http-equiv="refresh" content="0; url={escaped_url}">\n'
         "</head>\n"
         "<body>\n"
