@@ -136,7 +136,20 @@
     },
     {
       "from": "telegram-archive-mcp",
-      "to": "archive-tg-mcp",
+      "to": "Archive-TG-MCP",
+      "paths": [
+        "",
+        "configuration/",
+        "development/",
+        "getting-started/",
+        "related/",
+        "tools/",
+        "usage/"
+      ]
+    },
+    {
+      "from": "archive-tg-mcp",
+      "to": "Archive-TG-MCP",
       "paths": [
         "",
         "configuration/",
