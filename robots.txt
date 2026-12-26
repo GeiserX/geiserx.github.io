@@ -16,7 +16,7 @@ Allow: /
 
 Sitemap: https://geiserx.github.io/akou/sitemap.xml
 Sitemap: https://geiserx.github.io/Archive-TG/sitemap.xml
-Sitemap: https://geiserx.github.io/archive-tg-mcp/sitemap.xml
+Sitemap: https://geiserx.github.io/Archive-TG-MCP/sitemap.xml
 Sitemap: https://geiserx.github.io/awesome-andalucia/sitemap.xml
 Sitemap: https://geiserx.github.io/awesome-aragon/sitemap.xml
 Sitemap: https://geiserx.github.io/awesome-asturies/sitemap.xml
